@@ -48,6 +48,7 @@ static DWORD cs_verify_certificate(freerdp* instance, const char* host, UINT16 p
 static int cs_verify_x509_certificate(freerdp* instance, const BYTE* data, size_t length, const char* hostname, uint16_t port, DWORD flags);
 static int cs_logon_error_info(freerdp* instance, UINT32 data, UINT32 type);
 static BOOL cs_present_gateway_message(freerdp* instance, UINT32 type, BOOL isDisplayMandatory, BOOL isConsentMandatory, size_t length, const WCHAR* message);
+static BOOL cs_choose_smartcard(freerdp* instance, SmartcardCertInfo** certList, DWORD count, DWORD* choice, BOOL gateway);
 static char** freerdp_command_line_parse_comma_separated_values_offset(const char* name, char* list, size_t* count);
 static char** freerdp_command_line_parse_comma_separated_values_ex(const char* name, const char* list, size_t* count);
 void cs_error_info(void* ctx, const ErrorInfoEventArgs* e);
@@ -592,6 +593,16 @@ static int cs_logon_error_info(freerdp* instance, UINT32 data, UINT32 type)
 static BOOL cs_present_gateway_message(freerdp* instance, UINT32 type, BOOL isDisplayMandatory, BOOL isConsentMandatory, size_t length, const WCHAR* message)
 {
 	return TRUE;
+}
+
+static BOOL cs_choose_smartcard(freerdp* instance, SmartcardCertInfo** certList, DWORD count, DWORD* choice, BOOL gateway)
+{
+	csContext* context = (csContext*)instance->context;
+
+	if (!context->onChooseSmartcard)
+		return FALSE;
+
+	return context->onChooseSmartcard(context, certList, count, choice, gateway);
 }
 
 void cs_error_info(void* ctx, const ErrorInfoEventArgs* e)
@@ -1582,6 +1593,15 @@ void csharp_set_on_gateway_authenticate(void* instance, fnOnAuthenticate fn)
 	csContext* ctxt = (csContext*)inst->context;
 
 	ctxt->onGwAuthenticate = fn;
+}
+
+void csharp_set_on_choose_smartcard(void* instance, fnOnChooseSmartcard fn)
+{
+	freerdp* inst = (freerdp*)instance;
+	csContext* ctxt = (csContext*)inst->context;
+
+	ctxt->onChooseSmartcard = fn;
+	inst->ChooseSmartcard = fn ? cs_choose_smartcard : NULL;
 }
 
 void csharp_set_on_user_notification(void* instance, fnOnUserNotification fn)

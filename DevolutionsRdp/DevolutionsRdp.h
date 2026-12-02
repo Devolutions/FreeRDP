@@ -27,6 +27,8 @@ typedef uint32_t (*fnOnAuthenticate)(void* context,
 	char* pszDoman, int cchDomain,
 	rdp_auth_reason reason);
 
+typedef BOOL (*fnOnChooseSmartcard)(void* context, SmartcardCertInfo** certList, UINT32 count, UINT32* choice, BOOL gateway);
+
 typedef void (*fnOnUserNotification)(void* context, UINT64 messageId, UINT32 cancel, const char* message,
                                      UINT32 timeoutMs);
 
@@ -50,6 +52,7 @@ typedef struct csharp_context
 	fnLogonErrorInfo onLogonErrorInfo;
 	fnOnAuthenticate onAuthenticate;
 	fnOnAuthenticate onGwAuthenticate;
+	fnOnChooseSmartcard onChooseSmartcard;
 	fnOnUserNotification onUserNotification;
 	fnOnChannelReceivedData onChannelReceivedData;
 
@@ -153,6 +156,7 @@ FREERDP_API BOOL csharp_freerdp_input_send_synchronize_event(void* instance, uin
 FREERDP_API void csharp_set_on_authenticate(void* instance, fnOnAuthenticate fn);
 FREERDP_API void csharp_set_on_clipboard_update(void* instance, fnOnClipboardUpdate fn);
 FREERDP_API void csharp_set_on_gateway_authenticate(void* instance, fnOnAuthenticate fn);
+FREERDP_API void csharp_set_on_choose_smartcard(void* instance, fnOnChooseSmartcard fn);
 FREERDP_API void csharp_set_on_verify_certificate(void* instance, pVerifyCertificateEx fn);
 FREERDP_API void csharp_set_on_verify_x509_certificate(void* instance, pVerifyX509Certificate fn);
 FREERDP_API void csharp_set_on_error(void* instance, fnOnError fn);
