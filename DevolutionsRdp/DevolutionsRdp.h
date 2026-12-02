@@ -27,7 +27,7 @@ typedef uint32_t (*fnOnAuthenticate)(void* context,
 	char* pszDoman, int cchDomain,
 	rdp_auth_reason reason);
 
-typedef BOOL (*fnOnChooseSmartcard)(void* context, SmartcardCertInfo** certList, UINT32 count, UINT32* choice, BOOL gateway);
+typedef BOOL (*fnOnChooseSmartcard)(void* context, SmartcardCertInfo** certList, DWORD count, DWORD* choice, BOOL gateway);
 
 typedef void (*fnOnUserNotification)(void* context, UINT64 messageId, UINT32 cancel, const char* message,
                                      UINT32 timeoutMs);

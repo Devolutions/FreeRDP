@@ -602,7 +602,13 @@ static BOOL cs_choose_smartcard(freerdp* instance, SmartcardCertInfo** certList,
 	if (!context->onChooseSmartcard)
 		return FALSE;
 
-	return context->onChooseSmartcard(context, certList, count, choice, gateway);
+	if (!certList || !choice)
+		return FALSE;
+
+	if (!context->onChooseSmartcard(instance, certList, count, choice, gateway))
+		return FALSE;
+
+	return *choice < count;
 }
 
 void cs_error_info(void* ctx, const ErrorInfoEventArgs* e)
